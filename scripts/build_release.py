@@ -7,9 +7,9 @@ import re
 ROOT = Path(__file__).resolve().parents[1]
 VERSION = '1.0.0'
 WORKBUDDY_FRONTMATTER = '''---
-name: music-hotspot-workbench
-display_name: 热点监控工作台
-display_name_en: Music Hotspot Workbench
+name: cnmai422-music-radar-dabingdexiaowu
+display_name: 音乐热点日报工作台 · 大冰的小屋
+display_name_en: Music Hotspot Workbench · Dabingdexiaowu
 description: 为音乐创作者更新歌曲、音乐话题与可复拍视频的三栏日报，核对来源、试听和互动，生成按日期归档的可交互工作台。
 description_zh: "我把歌曲、音乐话题和可复拍视频放进同一个工作台，按日期积累，能查榜单、看依据、预览原视频。#大冰的小屋#"
 description_en: "A music creator's daily workspace for song charts, music topics and reproducible videos, with dated archives and source verification. #大冰的小屋#"
@@ -30,6 +30,8 @@ def build():
     release = ROOT / 'release'
     release.mkdir(exist_ok=True)
     body = re.sub(r'\A---\n.*?\n---\n', '', (ROOT / 'SKILL.md').read_text(), count=1, flags=re.S)
+    intro = (ROOT / 'docs/WorkBuddy-市场简介.txt').read_text()
+    wb_frontmatter = re.sub(r'^description_zh:.*$', lambda _: 'description_zh: |\n' + '\n'.join('  ' + line for line in intro.splitlines()), WORKBUDDY_FRONTMATTER, flags=re.M)
     files = [ROOT / 'SKILL.md']
     for folder in ('scripts', 'references', 'templates'):
         files += sorted(p for p in (ROOT / folder).rglob('*') if p.is_file() and p.suffix != '.pyc' and '__pycache__' not in p.parts and p.name != 'build_release.py')
@@ -39,8 +41,8 @@ def build():
         with ZipFile(archive, 'w', ZIP_DEFLATED, compresslevel=9) as z:
             for file in chosen:
                 rel = file.relative_to(ROOT)
-                content = WORKBUDDY_FRONTMATTER + body if target == 'workbuddy' and rel.as_posix() == 'SKILL.md' else file.read_bytes()
-                z.writestr('music-hotspot-workbench/' + rel.as_posix(), content)
+                content = wb_frontmatter + body if target == 'workbuddy' and rel.as_posix() == 'SKILL.md' else file.read_bytes()
+                z.writestr(('cnmai422-music-radar-dabingdexiaowu/' if target == 'workbuddy' else 'music-hotspot-workbench/') + rel.as_posix(), content)
         with ZipFile(archive) as z:
             assert z.testzip() is None
             assert len(z.namelist()) == len(set(z.namelist()))

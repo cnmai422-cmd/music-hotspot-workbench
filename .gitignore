@@ -1,0 +1,9 @@
+__pycache__/
+*.pyc
+.DS_Store
+release/
+我的工作台/
+演示工作台/
+raw*.json
+draft*.json
+.music-hotspot-workbench.lock
